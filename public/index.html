@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goldpaper.ru — авторские обои</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Love+Light&family=Mada:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Mada', sans-serif; background: #0a0a0a; color: #e0e0e0; line-height: 1.5; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+    .top-bar {
+      background: url('https://images.unsplash.com/photo-1560185127-6ed189bf02f4') center/cover no-repeat;
+      border-bottom: 2px solid #A08237;
+      padding: 20px 0;
+    }
+    .header-content { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 20px; }
+    .logo h1 { font-family: 'Lora', serif; font-size: 2.5rem; color: #E1B74D; }
+    .user-area { display: flex; gap: 15px; align-items: center; }
+    .user-area button, .auth-btn, .logout-btn {
+      background: none; border: 1px solid #E1B74D; color: #E1B74D;
+      padding: 5px 15px; border-radius: 30px; cursor: pointer;
+      font-family: inherit; transition: 0.2s;
+    }
+    .user-area button:hover, .auth-btn:hover { background: #E1B74D; color: #0a0a0a; }
+    .nav-links {
+      display: flex; flex-wrap: wrap; gap: 1.8rem; margin-top: 1rem;
+      border-top: 1px solid rgba(161,130,55,0.3); padding-top: 1rem;
+    }
+    .nav-links a {
+      font-family: 'Love Light', cursive; font-size: 1.5rem; color: #BBB9B7;
+      text-decoration: none; cursor: pointer;
+    }
+    .nav-links a.active { color: #E1B74D; border-bottom: 1px solid #E1B74D; }
+    .hero { margin: 2rem 0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2rem; align-items: center; }
+    .hero-text { flex: 2; color: #C9BA86; font-size: 1.25rem; }
+    .search-box {
+      flex: 1; background: #322F28; border: 2px solid #378DA0; border-radius: 5px;
+      display: flex; padding: 0.5rem 1rem; align-items: center;
+    }
+    .search-box input { background: transparent; border: none; width: 100%; color: white; outline: none; font-size: 1rem; }
+    .category-cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem; margin: 3rem 0;
+    }
+    .card {
+      background: rgba(0,0,0,0.5); border-radius: 9px; overflow: hidden;
+      cursor: pointer; transition: transform 0.2s;
+    }
+    .card img { width: 100%; height: 220px; object-fit: cover; }
+    .card-caption { text-align: center; padding: 1rem; background: rgba(255,255,240,0.9); color: #000; text-decoration: underline; }
+    .gallery-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem; margin: 2rem 0;
+    }
+    .gallery-item {
+      background: #1e1b16; border-radius: 12px; overflow: hidden; position: relative;
+    }
+    .gallery-item img { width: 100%; height: 180px; object-fit: cover; }
+    .title {
+      font-family: 'Love Light', cursive; font-size: 1.5rem; text-align: center;
+      padding: 0.75rem; background: #0f0e0c; color: #E1B74D;
+    }
+    .rating-stars {
+      display: flex; justify-content: center; gap: 5px; padding: 5px; background: #2a261f;
+    }
+    .rating-stars i { cursor: pointer; color: #ccc; transition: 0.1s; }
+    .rating-stars i.filled { color: #ffc107; }
+    .favorite-btn, .remove-fav {
+      position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.6);
+      border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer;
+      font-size: 1rem;
+    }
+    .favorite-btn { color: #ff6b6b; }
+    .remove-fav { color: #ccc; }
+    .more-section { margin: 4rem 0; background: rgba(0,0,0,0.3); padding: 2rem; border-radius: 20px; }
+    .more-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+    .mini-card { background: #2a261f; border-radius: 12px; overflow: hidden; }
+    .mini-card img { width: 100%; height: 160px; object-fit: cover; }
+    .mini-info { padding: 1rem; display: flex; justify-content: space-between; align-items: center; }
+    .admin-form {
+      background: #1e1b16; padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;
+      display: none; border: 1px solid #A08237;
+    }
+    .admin-form h3 { margin-bottom: 1rem; }
+    .admin-form input, .admin-form select, .admin-form button {
+      background: #322F28; border: 1px solid #A08237; padding: 8px; border-radius: 5px;
+      color: white; margin-right: 10px; margin-bottom: 10px;
+    }
+    .admin-form button { background: #378DA0; border: none; cursor: pointer; }
+    .modal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 1000;
+    }
+    .modal-content { background: #1e1b16; padding: 2rem; border-radius: 20px; width: 90%; max-width: 400px; color: white; }
+    .modal-content input { width: 100%; margin: 10px 0; padding: 8px; background: #322F28; border: 1px solid #A08237; color: white; }
+    footer { text-align: center; padding: 2rem; border-top: 1px solid #A08237; margin-top: 2rem; }
+    button { cursor: pointer; }
+    @media (max-width: 768px) { .hero { flex-direction: column; } }
+  </style>
+</head>
+<body>
+<div class="top-bar">
+  <div class="container">
+    <div class="header-content">
+      <div class="logo"><h1>Goldpaper.ru</h1></div>
+      <div class="user-area" id="userArea"></div>
+    </div>
+    <div class="nav-links">
+      <a id="homeTab" class="active">Главная</a>
+      <a id="favoritesTab">Избранное</a>
+      <a id="categoriesMenu">Категории</a>
+    </div>
+  </div>
+</div>
+
+<main class="container">
+  <div class="hero">
+    <div class="hero-text">Коллекция авторских обоев. Оценивайте, добавляйте в избранное, делитесь впечатлениями.</div>
+    <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="поиск"></div>
+  </div>
+
+  <div id="adminPanel" class="admin-form">
+    <h3><i class="fas fa-upload"></i> Загрузить новые обои</h3>
+    <form id="uploadForm" enctype="multipart/form-data">
+      <input type="text" name="title" placeholder="Название" required>
+      <select name="category_id" id="adminCategory" required></select>
+      <input type="file" name="image" accept="image/*" required>
+      <button type="submit">Загрузить</button>
+    </form>
+    <div id="uploadMessage"></div>
+  </div>
+
+  <div id="categoryCards" class="category-cards"></div>
+
+  <div id="gallerySection">
+    <div class="gallery-grid" id="galleryGrid"></div>
+    <div style="text-align:center; margin:1rem;"><button id="loadMoreBtn">Загрузить ещё</button></div>
+  </div>
+
+  <div id="favoritesSection" style="display:none;">
+    <h2>Избранное</h2>
+    <div class="gallery-grid" id="favoritesGrid"></div>
+  </div>
+
+  <div class="more-section">
+    <div class="more-grid" id="moreGrid"></div>
+  </div>
+</main>
+
+<footer>© Goldpaper.ru — обои для вдохновения</footer>
+
+<div id="loginModal" class="modal"><div class="modal-content"><h2>Вход</h2><input type="text" id="loginUsername" placeholder="Логин"><input type="password" id="loginPassword" placeholder="Пароль"><button id="doLogin">Войти</button><button id="closeLogin">Закрыть</button></div></div>
+<div id="registerModal" class="modal"><div class="modal-content"><h2>Регистрация</h2><input type="text" id="regUsername" placeholder="Логин"><input type="email" id="regEmail" placeholder="Email"><input type="password" id="regPassword" placeholder="Пароль"><button id="doRegister">Зарегистрироваться</button><button id="closeRegister">Закрыть</button></div></div>
+
+<script>
+  let currentUser = null;
+  let currentTab = 'home';
+  let currentCategory = null;
+  let offset = 0;
+  const limit = 12;
+
+  const api = async (url, options = {}) => {
+    const res = await fetch(url, { ...options, credentials: 'include' });
+    if (!res.ok) {
+      const error = await res.text();
+      throw new Error(error);
+    }
+    return res.json();
+  };
+
+  async function updateUI() {
+    if (currentUser) {
+      document.getElementById('userArea').innerHTML = `<span>${currentUser.username}</span><button id="logoutBtn" class="logout-btn">Выйти</button>`;
+      document.getElementById('logoutBtn').onclick = async () => {
+        await api('/api/auth/logout', { method: 'POST' });
+        currentUser = null;
+        await updateUI();
+        await loadWallpapers();
+        document.getElementById('adminPanel').style.display = 'none';
+      };
+      if (currentUser.role === 'admin') {
+        document.getElementById('adminPanel').style.display = 'block';
+      } else {
+        document.getElementById('adminPanel').style.display = 'none';
+      }
+    } else {
+      document.getElementById('userArea').innerHTML = `<button id="loginBtn" class="auth-btn">Вход</button><button id="registerBtn" class="auth-btn">Регистрация</button>`;
+      document.getElementById('loginBtn').onclick = () => document.getElementById('loginModal').style.display = 'flex';
+      document.getElementById('registerBtn').onclick = () => document.getElementById('registerModal').style.display = 'flex';
+      document.getElementById('adminPanel').style.display = 'none';
+    }
+  }
+
+  async function checkAuth() {
+    try {
+      const user = await api('/api/user/me');
+      currentUser = user;
+      await updateUI();
+    } catch (err) {
+      console.error('checkAuth error:', err);
+    }
+  }
+
+  async function loadCategories() {
+    const cats = await api('/api/categories');
+    const container = document.getElementById('categoryCards');
+    container.innerHTML = '';
+    cats.slice(0,3).forEach(cat => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `<img src="https://via.placeholder.com/600x400?text=${cat.name}" alt="${cat.name}"><div class="card-caption">${cat.name.toLowerCase()}</div>`;
+      card.onclick = () => { currentCategory = cat.slug; offset = 0; loadWallpapers(); };
+      container.appendChild(card);
+    });
+    const catSelect = document.getElementById('adminCategory');
+    catSelect.innerHTML = cats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  }
+
+  // Получение URL изображения: если есть image_url (внешняя ссылка) – используем её, иначе формируем /api/images/:id
+  function getImageUrl(wp) {
+    if (wp.image_url) return wp.image_url;
+    return `/api/images/${wp.id}`;
+  }
+
+  async function loadWallpapers(append = false) {
+    if (!append) offset = 0;
+    let url = `/api/wallpapers?limit=${limit}&offset=${offset}`;
+    if (currentCategory) url += `&category=${currentCategory}`;
+    try {
+      const wallpapers = await api(url);
+      console.log(`Загружено обоев: ${wallpapers.length}`);
+      const container = document.getElementById('galleryGrid');
+      if (!container) return;
+      if (!append) container.innerHTML = '';
+      if (wallpapers.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:2rem;">Нет обоев. Загрузите новые через админ-панель.</div>';
+      }
+      wallpapers.forEach(wp => {
+        const avg = wp.avg_rating || 0;
+        const filledStars = Math.round(avg);
+        const starsHtml = Array(5).fill().map((_,i) => `<i class="fas fa-star ${i<filledStars ? 'filled' : ''}" data-rating="${i+1}"></i>`).join('');
+        const favHtml = wp.is_favorite ? `<button class="remove-fav" data-id="${wp.id}"><i class="fas fa-heart-broken"></i></button>` : `<button class="favorite-btn" data-id="${wp.id}"><i class="far fa-heart"></i></button>`;
+        const imgUrl = getImageUrl(wp);
+        const item = document.createElement('div');
+        item.className = 'gallery-item';
+        item.innerHTML = `
+          <img src="${imgUrl}" alt="${wp.title}">
+          <div class="title">${wp.title}</div>
+          <div class="rating-stars" data-id="${wp.id}">${starsHtml}</div>
+          ${favHtml}
+        `;
+        container.appendChild(item);
+      });
+      offset += wallpapers.length;
+      document.getElementById('loadMoreBtn').style.display = wallpapers.length < limit ? 'none' : 'block';
+      attachRatingHandlers();
+      attachFavoriteHandlers();
+    } catch (err) {
+      console.error('Ошибка загрузки обоев:', err);
+    }
+  }
+
+  function attachRatingHandlers() {
+    document.querySelectorAll('.rating-stars i').forEach(star => {
+      star.onclick = async (e) => {
+        if (!currentUser) { alert('Войдите, чтобы оценивать'); return; }
+        const wallpaperId = star.closest('.rating-stars').dataset.id;
+        const rating = star.dataset.rating;
+        try {
+          await api(`/api/wallpapers/${wallpaperId}/rate`, { method: 'POST', body: JSON.stringify({ rating }), headers: { 'Content-Type': 'application/json' } });
+          loadWallpapers();
+        } catch (err) {
+          alert('Ошибка при оценке: ' + err.message);
+        }
+      };
+    });
+  }
+
+  function attachFavoriteHandlers() {
+    document.querySelectorAll('.favorite-btn').forEach(btn => {
+      btn.onclick = async (e) => {
+        if (!currentUser) { alert('Войдите, чтобы добавить в избранное'); return; }
+        const id = btn.dataset.id;
+        try {
+          await api(`/api/favorites/${id}`, { method: 'POST' });
+          loadWallpapers();
+        } catch (err) {
+          alert('Ошибка: ' + err.message);
+        }
+      };
+    });
+    document.querySelectorAll('.remove-fav').forEach(btn => {
+      btn.onclick = async (e) => {
+        const id = btn.dataset.id;
+        try {
+          await api(`/api/favorites/${id}`, { method: 'DELETE' });
+          if (currentTab === 'favorites') loadFavorites();
+          else loadWallpapers();
+        } catch (err) {
+          alert('Ошибка: ' + err.message);
+        }
+      };
+    });
+  }
+
+  async function loadFavorites() {
+    if (!currentUser) return;
+    const favs = await api('/api/favorites');
+    const container = document.getElementById('favoritesGrid');
+    container.innerHTML = '';
+    favs.forEach(wp => {
+      const imgUrl = getImageUrl(wp);
+      const item = document.createElement('div');
+      item.className = 'gallery-item';
+      item.innerHTML = `
+        <img src="${imgUrl}" alt="${wp.title}">
+        <div class="title">${wp.title}</div>
+        <button class="remove-fav" data-id="${wp.id}"><i class="fas fa-heart-broken"></i> Удалить</button>
+      `;
+      container.appendChild(item);
+    });
+    document.querySelectorAll('.remove-fav').forEach(btn => {
+      btn.onclick = async (e) => {
+        await api(`/api/favorites/${btn.dataset.id}`, { method: 'DELETE' });
+        loadFavorites();
+      };
+    });
+  }
+
+  function loadMore() { loadWallpapers(true); }
+
+  document.getElementById('searchInput').addEventListener('input', async (e) => {
+    const q = e.target.value.toLowerCase();
+    if (q.length < 2) return loadWallpapers();
+    const all = await api('/api/wallpapers?limit=100');
+    const filtered = all.filter(wp => wp.title.toLowerCase().includes(q));
+    const container = document.getElementById('galleryGrid');
+    container.innerHTML = '';
+    filtered.forEach(wp => {
+      const starsHtml = Array(5).fill().map((_,i) => `<i class="fas fa-star ${i<Math.round(wp.avg_rating||0) ? 'filled' : ''}"></i>`).join('');
+      const favHtml = wp.is_favorite ? `<button class="remove-fav" data-id="${wp.id}"><i class="fas fa-heart-broken"></i></button>` : `<button class="favorite-btn" data-id="${wp.id}"><i class="far fa-heart"></i></button>`;
+      const imgUrl = getImageUrl(wp);
+      const item = document.createElement('div');
+      item.className = 'gallery-item';
+      item.innerHTML = `<img src="${imgUrl}"><div class="title">${wp.title}</div><div class="rating-stars" data-id="${wp.id}">${starsHtml}</div>${favHtml}`;
+      container.appendChild(item);
+    });
+    attachRatingHandlers();
+    attachFavoriteHandlers();
+  });
+
+  document.getElementById('homeTab').onclick = () => {
+    currentTab = 'home';
+    document.getElementById('gallerySection').style.display = 'block';
+    document.getElementById('favoritesSection').style.display = 'none';
+    loadWallpapers();
+  };
+  document.getElementById('favoritesTab').onclick = async () => {
+    if (!currentUser) { alert('Войдите, чтобы видеть избранное'); return; }
+    currentTab = 'favorites';
+    document.getElementById('gallerySection').style.display = 'none';
+    document.getElementById('favoritesSection').style.display = 'block';
+    await loadFavorites();
+  };
+
+  const uploadForm = document.getElementById('uploadForm');
+  const uploadMessage = document.getElementById('uploadMessage');
+  uploadForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const formData = new FormData(uploadForm);
+    try {
+      const res = await fetch('/api/wallpapers', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include'
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Ошибка загрузки');
+      }
+      uploadMessage.innerHTML = '<span style="color: #8bc34a;">✓ Загружено успешно!</span>';
+      uploadForm.reset();
+      if (currentTab === 'home') loadWallpapers();
+    } catch (err) {
+      uploadMessage.innerHTML = `<span style="color: #ff8888;">✗ ${err.message}</span>`;
+    }
+    setTimeout(() => { uploadMessage.innerHTML = ''; }, 3000);
+  };
+
+  // Обработчики входа/регистрации без перезагрузки
+  document.getElementById('doLogin').onclick = async () => {
+    const username = document.getElementById('loginUsername').value;
+    const password = document.getElementById('loginPassword').value;
+    try {
+      const user = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password }), headers: { 'Content-Type': 'application/json' } });
+      currentUser = user;
+      await updateUI();
+      document.getElementById('loginModal').style.display = 'none';
+      document.getElementById('loginUsername').value = '';
+      document.getElementById('loginPassword').value = '';
+      // Обновляем галерею (теперь с учётом избранного и оценок)
+      await loadWallpapers();
+    } catch (err) {
+      alert('Ошибка входа: ' + err.message);
+    }
+  };
+
+  document.getElementById('doRegister').onclick = async () => {
+    const username = document.getElementById('regUsername').value;
+    const email = document.getElementById('regEmail').value;
+    const password = document.getElementById('regPassword').value;
+    try {
+      const user = await api('/api/auth/register', { method: 'POST', body: JSON.stringify({ username, email, password }), headers: { 'Content-Type': 'application/json' } });
+      currentUser = user;
+      await updateUI();
+      document.getElementById('registerModal').style.display = 'none';
+      document.getElementById('regUsername').value = '';
+      document.getElementById('regEmail').value = '';
+      document.getElementById('regPassword').value = '';
+      await loadWallpapers();
+    } catch (err) {
+      alert('Ошибка регистрации: ' + err.message);
+    }
+  };
+
+  document.querySelectorAll('.modal button[id^="close"]').forEach(btn => btn.onclick = () => btn.closest('.modal').style.display = 'none');
+
+  // Инициализация
+  (async () => {
+    await checkAuth();
+    await loadCategories();
+    await loadWallpapers();
+    document.getElementById('loadMoreBtn').onclick = loadMore;
+  })();
+</script>
+</body>
+</html>
